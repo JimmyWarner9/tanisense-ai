@@ -67,12 +67,19 @@ function toggleEco(){
  eco=!eco;localStorage.setItem('tani-eco',eco?'1':'0')
  update();preferences();window.groveOpen?.()
 }
+function watchTutorial(){
+ el('taniTutorial').showModal()
+ el('tutorialVideo').play().catch(()=>{})
+}
+el('watchTani').onclick=watchTutorial
+el('taniTutorial').onclose=()=>el('tutorialVideo').pause()
 function commands(){
  return [
   [tr('Mod fokus|Focus mode'),full,'full'],
   [tr(eco?'Matikan jimat bateri|Disable battery saver':'Jimat bateri|Battery saver'),toggleEco,'battery'],
   [tr(audio?'Hentikan bunyi alam|Stop nature sounds':'Bunyi alam|Nature sounds'),sound,'audio'],
   [tr('Mula demo|Start demo'),()=>document.querySelector('.launch').click(),'play'],
+  [tr('Panduan video · TaniSense AI|Video tutorial · TaniSense AI'),watchTutorial,'play'],
   [tr('Perpustakaan · Semua kajian|Library · Browse research'),()=>openLibrary('all'),'story'],
   [tr('Perpustakaan · Kajian disimpan|Library · Saved papers'),()=>openLibrary('saved'),'saved'],
   [tr('Perpustakaan · Pertanian|Library · Agriculture'),()=>openLibrary('farm'),'leaf'],

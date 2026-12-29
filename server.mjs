@@ -17,6 +17,7 @@ export const server=http.createServer(async(req,res)=>{
     if(req.headers.host!==host)return end(403)
     if(req.method==='GET'){
       if(req.url==='/api/status')return end(200,{ready:Boolean(key)})
+      if(req.url==='/panduan-tanisense.mp4'){const video=await readFile(new URL('public-site/panduan-tanisense.mp4',import.meta.url));res.writeHead(200,{'Content-Type':'video/mp4','Content-Length':video.length});return res.end(video)}
       const name=req.url==='/'?'index.html':req.url.slice(1)
       if(!files.has(name))return end(404)
       const body=await readFile(new URL(name,import.meta.url))

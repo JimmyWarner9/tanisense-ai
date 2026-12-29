@@ -56,7 +56,7 @@ el('exportWeek').onclick=()=>{
 async function consult(task,text,image,chat=false){
   if(!connected)return hosted?tr('Log masuk untuk AI awan.|Sign in for cloud AI.'):tr(unavailable)
   const message=image?'Hantar foto daun ini kepada OpenAI untuk semakan?|Send this leaf photo to OpenAI for review?':'Hantar soalan atau ringkasan rekod dan ramalan kepada OpenAI? Tiada foto atau nota.|Send the question or records summary and forecast to OpenAI? No photos or saved notes.'
-  if(!confirm(tr(hosted?message.replaceAll('OpenAI','Cloudflare Workers AI (Gemma)'):message)))return chat?null:tr('Dibatalkan.|Cancelled.')
+  if(!confirm(tr(hosted?(image?message.replaceAll('OpenAI','Cloudflare Workers AI (Gemma)'):'Hantar soalan, soalan terdahulu jika berkaitan, ringkasan lawatan dan ramalan kepada Cloudflare Workers AI (Gemma)? Tiada foto atau nota.|Send the question, previous question if relevant, visit summary and forecast to Cloudflare Workers AI (Gemma)? No photos or notes.'):message)))return chat?null:tr('Dibatalkan.|Cancelled.')
   try{
     const response=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task,text,image,en}),signal:AbortSignal.timeout(45000)})
     if(response.status===401&&hosted)hostedSession(false)

@@ -31,6 +31,11 @@
 <dialog id="palette"><div class="rowTitle"><strong data-t="Arahan|Commands"></strong><button id="dismiss">×</button></div>
 <input id="findPage" type="search" placeholder="Ctrl + K" aria-label="Search commands"><div id="commands"></div></dialog>
 <div id="dock"></div>
+<dialog id="taniTutorial" aria-labelledby="tutorialTitle" style="width:min(94vw,1040px);max-height:95dvh">
+<form class="rowTitle" method="dialog"><strong id="tutorialTitle" data-t="Panduan TaniSense · 1:20|TaniSense tutorial · Malay · 1:20"></strong><button aria-label="Close">×</button></form>
+<video id="tutorialVideo" controls playsinline preload="none" src="/panduan-tanisense.mp4" style="display:block;width:100%;height:auto;max-height:70dvh;position:static;object-fit:contain"></video>
+<a href="/panduan-tanisense.mp4" download data-t="Muat turun video|Download video"></a>
+</dialog>
 <div id="tour" hidden><div><small id="tourStep"></small><p id="tourCopy"></p></div><div id="tourButtons"><button id="timerToggle" hidden></button><button id="tourFull" aria-label="Full screen" title="Full screen">⛶</button><button id="previous">←</button><button id="advance"></button><button id="exitTour" aria-label="Exit demo">×</button></div></div>
 <div id="notice" role="status" hidden></div>
 <main>
@@ -366,6 +371,7 @@
 <section id="assistant">
 <small data-t="07 / Bantuan kebun|07 / Farm support"></small>
 <h2 data-t="Tanya Tani|Ask Tani"></h2>
+<button type="button" id="watchTani" aria-haspopup="dialog" data-t="▶ Panduan video · 1:20|▶ Video tutorial · Malay · 1:20"></button>
 <div id="taniHero"><div><button id="orb" aria-label="Tani voice"><i></i><span>Tani</span></button><div id="orbState" role="status"></div></div>
 <div><small id="taniFarm"></small><h3 id="taniHello"></h3><p id="taniBrief"></p>
 <label><span data-t="Pokok aktif|Active plant"></span> <select id="taniPlant"></select></label></div></div>
