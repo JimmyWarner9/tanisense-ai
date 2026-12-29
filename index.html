@@ -369,7 +369,7 @@
 <div id="taniHero"><div><button id="orb" aria-label="Tani voice"><i></i><span>Tani</span></button><div id="orbState" role="status"></div></div>
 <div><small id="taniFarm"></small><h3 id="taniHello"></h3><p id="taniBrief"></p>
 <label><span data-t="Pokok aktif|Active plant"></span> <select id="taniPlant"></select></label></div></div>
-<div id="genBar"><div><strong id="genStatus" role="status"></strong><p id="genHint"></p></div><button id="genConnect" data-t="Semak sambungan|Check connection"></button></div>
+<div id="genBar"><div><strong id="genStatus" role="status"></strong><p id="genHint"></p></div><a id="genLogin" hidden class="pill" href="#sync" data-t="Log masuk|Sign in"></a><button id="genConnect" data-t="Semak sambungan|Check connection"></button></div>
 <div class="rowTitle taniTitle"><h3 data-t="Soalan pantas|Quick questions"></h3><span data-t="Dijawab pada peranti ini|Answered on this device"></span></div>
 <div class="chips" id="taniTopics">
 <button data-topic="today" data-t="Hari ini|Today"></button>
@@ -439,12 +439,12 @@
 <p id="offline"></p>
 <button id="install" hidden data-t="Pasang aplikasi|Install app"></button>
 <p data-t="Rekod kekal dalam pelayar ini. Sandaran akaun merangkumi semua kebun dan foto. Gunakan peranti peribadi.|Records remain in this browser. Account backups include all farms and photos. Use a private device."></p>
-<form id="account" class="entry" hidden>
+<p data-t="Nama pengguna 3–32 aksara (huruf A–Z, angka atau _). Sesi tamat selepas satu jam. Log keluar tidak memadam rekod peranti.|Use 3–32 letters (A–Z), numbers or underscores. Sessions last one hour. Signing out keeps records on this device."></p><form id="account" class="entry" hidden>
 <label><span data-t="Nama pengguna|Username"></span><input id="username" autocomplete="username" required pattern="[A-Za-z0-9_]{3,32}"></label>
 <label><span data-t="Kata laluan (12+)|Password (12+)"></span><input type="password" autocomplete="current-password" id="password" required minlength="12" maxlength="128"></label>
 <button value="login" data-t="Log masuk|Sign in"></button><button value="register" data-t="Daftar|Register"></button></form>
 <div id="signed" hidden><button id="backup" data-t="Sandarkan|Back up"></button> <button id="restore" data-t="Pulihkan|Restore"></button> <button id="logout" data-t="Log keluar|Sign out"></button></div>
-<output id="accountStatus"></output>
+<output id="accountStatus" role="status"></output><a href="#assistant" data-t="Tanya Tani|Ask Tani"></a>
 </section>
 <section id="story"><div class="storyImage"></div>
 <small>09 / Perak · Malaysia</small>

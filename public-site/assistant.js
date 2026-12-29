@@ -1,5 +1,12 @@
 'use strict'
 let connected=false
+const hosted=location.protocol==='https:'
+function hostedSession(active){
+ if(!hosted)return
+ connected=active
+ el('taniCloud').checked=active
+ window.refreshTani?.()
+}
 const unavailable='AI awan belum disambung. Gunakan pelayan tempatan dengan OPENAI_API_KEY.|Cloud AI is offline. Start the local server with OPENAI_API_KEY.'
 const localMode='Mod tempatan · Jawapan berdasarkan rekod dan ramalan. AI foto memerlukan sambungan.|Local mode · Guided answers use records and forecasts. Photo AI needs a connection.'
 function progressText(){
@@ -47,12 +54,13 @@ el('exportWeek').onclick=()=>{
   a.download='TaniSense-7d.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
 async function consult(task,text,image,chat=false){
-  if(!connected)return tr(unavailable)
+  if(!connected)return hosted?tr('Log masuk untuk AI awan.|Sign in for cloud AI.'):tr(unavailable)
   const message=image?'Hantar foto daun ini kepada OpenAI untuk semakan?|Send this leaf photo to OpenAI for review?':'Hantar soalan atau ringkasan rekod dan ramalan kepada OpenAI? Tiada foto atau nota.|Send the question or records summary and forecast to OpenAI? No photos or saved notes.'
-  if(!confirm(tr(message)))return chat?null:tr('Dibatalkan.|Cancelled.')
+  if(!confirm(tr(hosted?message.replaceAll('OpenAI','Vercel AI Gateway / OpenAI'):message)))return chat?null:tr('Dibatalkan.|Cancelled.')
   try{
     const response=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task,text,image,en}),signal:AbortSignal.timeout(45000)})
-    if(!response.ok)throw Error()
+    if(response.status===401&&hosted)hostedSession(false)
+    if(!response.ok){const msg=tr(response.status===429?'Had penggunaan dicapai. Cuba kemudian.|Usage limit reached. Try later.':response.status===401?'Sila log masuk semula.|Please sign in again.':'AI tidak tersedia. Cuba lagi.|AI unavailable. Try again.');if(chat){toast(msg);return null}return msg}
     return (await response.json()).answer
   }catch{return chat?null:tr('AI tidak dapat dihubungi. Cuba lagi.|AI request failed. Try again.')}
 }
@@ -79,6 +87,15 @@ let lastAnswer='',replyLanguage='',showingSaved=false,busy=false,genReady=false,
 const genURL='http://127.0.0.1:4174'
 const localPage=location.origin==='http://127.0.0.1:4173'
 function genLabel(){
+ if(hosted){
+   const active=connected&&el('taniCloud').checked
+   el('genStatus').textContent=tr(active?'Tani · AI generatif|Tani · Generative AI':'Tani · Mod panduan|Tani · Guided mode')
+   el('genHint').textContent=tr(active?'Taip soalan anda. Semak jawapan AI dengan pegawai pertanian.|Type your question. Verify AI advice with an agricultural officer.':connected?'Pilih AI awan di bawah soalan untuk menjana jawapan.|Enable cloud AI below the question to generate answers.':'Log masuk untuk menjana jawapan. Panduan tempatan masih tersedia.|Sign in for generative AI. On-device guidance is available.')
+   el('genBar').classList.toggle('ready',active)
+   el('genConnect').hidden=true
+   el('genLogin').hidden=connected
+   return
+ }
  el('genStatus').textContent=tr(genReady?'Tani BM · AI generatif tempatan|Tani BM · Local generative AI':'Tani BM · Mod panduan|Tani BM · Guided mode')
  if(genReady&&genVersion==='my-2')el('genStatus').textContent+=' · MY 2'
  el('genBar').classList.toggle('ready',genReady)
@@ -341,7 +358,7 @@ async function askTani(q,topic){
  }else if(cloud&&i>=0){
    busy=row.pending=el('send').disabled=true;row.text=tr('Menunggu jawapan…|Waiting for an answer…')
    renderTani()
-   const answer=await consult('chat',q+'\n'+names[i]+'\n'+(i===selected?progressText():'')+'\n'+weekly(),null,true)
+   const answer=await consult('chat',q+'\n'+(hosted&&follow&&conversation.at(-2)?.i===i?'Previous question: '+conversation.at(-2).question+'\n':'')+names[i]+'\n'+(i===selected?progressText():'')+'\n'+weekly(),null,true)
    busy=row.pending=el('send').disabled=false
    row.text=answer||text;row.cloud=!!answer
    if(answer&&dest==='guide')row.dest='feed'

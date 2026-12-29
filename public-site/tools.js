@@ -216,10 +216,12 @@ async function accountRequest(action){
     if(action==='backup')body.data=snapshot()
     const r=await fetch('/api/account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
     if(!r.ok){
-      if(r.status===401){el('account').hidden=false;el('signed').hidden=true}
+      if(r.status===401){hostedSession(false);el('account').hidden=false;el('signed').hidden=true}
+      if([401,404,413,429].includes(r.status)){status.textContent=tr(({401:'Semak nama pengguna dan kata laluan atau log masuk semula.|Check your username and password or sign in again.',404:'Tiada sandaran.|No backup yet.',413:'Sandaran terlalu besar (maksimum 4 MB).|Backup too large (4 MB limit).',429:'Terlalu banyak cubaan. Cuba kemudian.|Too many requests. Try later.'})[r.status]);return}
       throw Error()
     }
     const {name,data}=await r.json()
+    if(['status','login','register','logout'].includes(action))hostedSession(!!name)
     el('account').hidden=!!name;el('signed').hidden=!name
     status.textContent=name?name+(action==='backup'?tr(' · Sandaran disimpan| · Backup saved'):''):''
     if(action==='restore'){
@@ -227,9 +229,9 @@ async function accountRequest(action){
       try{replaceLocal(data)}catch(e){replaceLocal(old);throw e}
       location.reload()
     }
-  }catch{status.textContent=tr('Tidak berjaya. Semak pelayan, akaun atau sandaran.|Could not complete request. Check server, account or backup.')}
+  }catch{if(action==='status')el('account').hidden=false;status.textContent=tr('Tidak berjaya. Semak pelayan, akaun atau sandaran.|Could not complete request. Check server, account or backup.')}
 }
-if(location.hostname==='127.0.0.1')accountRequest('status')
+if(hosted||location.hostname==='127.0.0.1')accountRequest('status')
 el('account').onsubmit=e=>{e.preventDefault();accountRequest(e.submitter.value)}
 for(const id of ['backup','restore','logout'])el(id).onclick=()=>accountRequest(id)
 el('findTag').onclick=()=>{
