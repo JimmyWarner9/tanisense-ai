@@ -1,0 +1,10 @@
+.ml-lib/
+.training/
+.wrangler/
+.env*
+*.sqlite*
+TaniSense-pre-event.zip
+node_modules/
+__pycache__/
+*.pem
+*.key

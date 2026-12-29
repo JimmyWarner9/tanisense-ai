@@ -1,0 +1,16 @@
+{
+  "sha256": {
+    "dosm-area.csv": "f90faa33d31a43295dbdcdf7b6450d41b276f15c51b080ea9e7a2715bee13b50",
+    "dosm-production.csv": "c305ec015418e7a0fc253095cd2beef13d3ad2533020481c34b50524843bcc2d",
+    "doa-pisang.pdf": "a6f736a9f054b244463d7c55c98b6a17eff43cd0992c2a49e29b7c269839093a",
+    "doa-vaskular.pdf": "1a4a41cfe560e0da850c82134e81a08f1323c3069b16b9fadd3fb330421dd2be",
+    "doa-moko.pdf": "07eadbdecb14b3a2a7796c96c06bfa3b03ef8808bf2d551f106b5e1bc44853b2"
+  },
+  "rows": 1236,
+  "pages": 19,
+  "terms": {
+    "pisang": 6590,
+    "vaskular": 154,
+    "moko": 101
+  }
+}

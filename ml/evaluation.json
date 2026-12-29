@@ -1,0 +1,27 @@
+{
+  "groups": 1287,
+  "train": 1030,
+  "test": 258,
+  "accuracy": 0.7906976744186046,
+  "balanced_accuracy": 0.7953845487829012,
+  "confusion": [
+    [
+      22,
+      3,
+      6
+    ],
+    [
+      2,
+      59,
+      3
+    ],
+    [
+      21,
+      19,
+      123
+    ]
+  ],
+  "accepted": 193,
+  "accepted_correct": 170,
+  "similarity_floor": 0.5976701378822327
+}

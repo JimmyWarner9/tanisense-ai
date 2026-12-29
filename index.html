@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="ms">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TaniSense AI · Kebun Ayah</title>
+<link rel="stylesheet" href="style.css">
+<link rel='stylesheet' media='print' onload="this.media='all'" href='https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;800&family=Silkscreen&display=swap'>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#091c16">
+<link rel="apple-touch-icon" href="icon-192.png">
+<body>
+<div id="boot" aria-hidden="true"><img src="icon-192.png" alt="" width="48" height="48">TaniSense AI</div>
+<script>document.documentElement.classList.toggle('dark',localStorage.getItem('tani-theme')==='dark')</script>
+<header id="top">
+<nav><strong>TaniSense <span>AI</span></strong><div><button id="lang">EN</button> <a href="#rekod" data-t="Dashboard|Dashboard"></a></div></nav>
+<video aria-hidden="true" muted loop playsinline preload="none" poster="dawn.jpg" src="dawn.mp4"></video>
+<div class="title"><a id="placeLink" href="#location"><small id="heroPlace"></small></a><h1>Kebun <em>Ayah</em></h1><time id="clock"></time><a class="action" href="#scan" data-t="Imbas pokok|Scan plant"></a></div>
+<div class="weather"><a id="now" href="#forecast">Kampung Bekor</a><a href="#rekod" aria-label="Dashboard">↓</a></div>
+</header>
+<div id="appbar">
+<a href="#top" class="wordmark">TaniSense <span>AI</span></a>
+<div id="navList"></div>
+<button id="motion" type="button">Jeda animasi</button>
+<button id="paletteButton" data-t="Alat|Tools"></button>
+<button id="collapse" aria-label="Collapse sidebar">«</button>
+<button class="launch" data-t="Demo|Demo"></button>
+<button id="theme" aria-label="Theme"></button>
+<button id="switchLanguage">EN</button>
+<button id="openMenu" aria-controls="morePages" aria-expanded="false" data-t="Menu|Menu"></button>
+<div id="morePages" hidden></div>
+</div>
+<dialog id="palette"><div class="rowTitle"><strong data-t="Arahan|Commands"></strong><button id="dismiss">×</button></div>
+<input id="findPage" type="search" placeholder="Ctrl + K" aria-label="Search commands"><div id="commands"></div></dialog>
+<div id="dock"></div>
+<div id="tour" hidden><div><small id="tourStep"></small><p id="tourCopy"></p></div><div id="tourButtons"><button id="timerToggle" hidden></button><button id="tourFull" aria-label="Full screen" title="Full screen">⛶</button><button id="previous">←</button><button id="advance"></button><button id="exitTour" aria-label="Exit demo">×</button></div></div>
+<div id="notice" role="status" hidden></div>
+<main>
+<section id="rekod">
+<small data-t="02 / Data contoh|02 / Sample data"></small>
+<div class="dashTitle"><div><h2 data-t="Ringkasan kebun|Farm overview"></h2><div id="dayLine"></div></div>
+<div class="chips"><select id="farms" aria-label="Farm"></select><button id="addFarm" aria-controls="farmEditor" aria-expanded="false" data-t="Tambah kebun|Add farm"></button></div></div>
+<div id="farmIdentity" class="surface">
+<div class="rowTitle"><strong id="grower"></strong><button id="editFarm" hidden aria-controls="farmEditor" aria-expanded="false" data-t="Edit profil|Edit profile"></button></div>
+<a id="farmArea" href="#location"></a>
+<form id="farmEditor" hidden>
+<h3 id="editorTitle"></h3>
+<label><span data-t="Nama anda (pilihan)|Your name (optional)"></span><input id="growerName" maxlength="50" autocomplete="name"></label>
+<label><span data-t="Nama kebun|Farm name"></span><input id="estateName" maxlength="50" required pattern=".*\S.*"></label>
+<label><span data-t="Bilangan pokok|Plant count"></span><input id="estateCount" type="number" min="1" max="250" required value="25"></label>
+<label><span data-t="Lokasi untuk ramalan|Forecast location"></span><select id="estateArea"><option id="currentArea"></option><option value="change" data-t="Pilih lokasi selepas simpan|Choose location after saving"></option></select></label>
+<p data-t="Setiap kebun mempunyai rekod berasingan dalam pelayar ini.|Each farm has separate records in this browser."></p>
+<div class="chips"><button type="submit" data-t="Simpan kebun|Save farm"></button><button type="button" id="cancelFarm" data-t="Batal|Cancel"></button></div>
+<span id="estateError" role="alert"></span>
+</form>
+</div>
+<div class="fieldTools">
+<div class="healthLine"><div class="healthDial" id="farmDial"></div><div><strong id="salute"></strong><div id="healthCaption"></div></div></div>
+<div class="chips"><button id="passportOpen" data-t="Pasport kebun|Farm passport"></button><a href="#impact"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="3"/><rect x="7.5" y="5.5" width="9" height="3.5" rx=".75"/><path d="M8 13h.1m3.9 0h.1m3.9 0h.1M8 17h.1m3.9 0h.1m3.9 0h.1" stroke-width="2.3"/></svg><span data-t="Anggaran penjimatan|Savings estimate"></span></a><button id="judge" data-t="Demo juri · 90s|Judge demo · 90s"></button></div>
+</div>
+<dialog id="passport"><form method="dialog"><button aria-label="Close">×</button></form><small>TaniSense AI</small><h3 id="passportName"></h3><p id="passportDetail"></p><img id="passportCode" alt="QR"><p data-t="Kod mengandungi nama kebun, lokasi dan bilangan pokok. Nama pemilik tidak disertakan.|The code includes farm name, location and plant count. Owner name is excluded."></p><a id="passportDownload" data-t="Muat turun QR|Download QR"></a></dialog>
+<small id="totalLabel"></small><div id="stats"></div>
+<a id="flightLink" href="#twin"><span data-t="Terokai kebun 3D|Explore the 3D farm"></span></a>
+<div class="dashGrid">
+<div id="briefing">
+<small id="today"></small>
+<h3 id="lead"></h3>
+<div id="queue"></div>
+<a href="#scan" class="scanCTA" data-t="Imbas daun|Scan a leaf"></a>
+</div>
+<div id="skyCard">
+<div class="strip"><video aria-hidden="true" muted loop playsinline preload="none" poster="dawn.jpg" src="dawn.mp4"></video></div>
+<a id="skyPlace" href="#location"></a><strong id="tempNow"></strong>
+<p id="briefWeather"></p><a href="#forecast" data-t="Ramalan 7 hari|7-day forecast"></a>
+</div></div>
+<div class="dashGrid lower"><div class="surface"><div class="rowTitle"><h3 data-t="Lawatan terkini|Recent visits"></h3><a href="#summary" data-t="Laporan|Report"></a></div><div id="recent"></div></div>
+<a class="fieldCard" href="#map"><div class="strip"><video aria-hidden="true" muted loop playsinline preload="none" poster="leaves.jpg" src="leaves.mp4"></video></div><strong data-t="Peta kebun|Farm map"></strong><span id="pinCount"></span></a></div>
+<details class="fieldTools"><summary data-t="Kalendar pemeriksaan · 28 hari|Inspection calendar · 28 days"></summary><div id="visitDays"></div><p id="dayResults"></p></details>
+<div class="libraryBar">
+<div><small data-t="Perpustakaan|Library"></small><h3 data-t="Kajian AI dan pertanian|AI and agriculture research"></h3></div>
+<button data-library="all" data-t="Teroka kajian|Browse research"></button>
+<button data-library="saved" id="savedShelf"></button>
+</div>
+<div id="outcomes" role="region" aria-labelledby="outcomeTitle">
+<h2 id="outcomeTitle" data-t="Apa yang kami bina?|What did we build?"></h2>
+<p data-t="TaniSense membantu petani pisang memilih pokok yang perlu diperiksa dengan hanya menggunakan telefon.|TaniSense helps banana farmers decide which plants to inspect next using just a phone."></p>
+<div class="outcomeGrid">
+<article>
+<h3 data-t="Kajian / Kaedah|Research / Method"></h3>
+<ul>
+<li data-t="Semakan kualiti foto daun|Leaf photo quality checks"></li>
+<li data-t="Pengekstrakan ciri dengan MobileNetV3|MobileNetV3 feature extraction"></li>
+<li data-t="Pengelasan regresi logistik|Logistic regression classifier"></li>
+<li data-t="Keputusan tidak pasti jika bukti lemah|Inconclusive results when evidence is weak"></li>
+</ul>
+<a href="#eval" data-t="Lihat kaedah|Explore the method"></a>
+</article>
+<article>
+<h3 data-t="Eksperimen / Pengesahan|Experiment / Validation"></h3>
+<ul>
+<li data-t="1,030 foto latihan dan 258 foto ujian|1,030 training photos and 258 test photos"></li>
+<li data-t="Perbandingan empat kaedah|Four methods compared"></li>
+<li data-t="Ujian foto gelap dan kabur|Dark and blurry photo tests"></li>
+<li data-t="Ujian pelayar menghasilkan 152 padanan betul, 11 salah dan 95 keputusan tidak pasti|Browser test with 152 correct matches, 11 errors and 95 inconclusive results"></li>
+</ul>
+<a href="#bench" data-t="Bandingkan hasil|Compare results"></a>
+</article>
+<article>
+<h3 data-t="Prototaip / Sistem|Prototype / System"></h3>
+<ul>
+<li data-t="Kamera dan muat naik foto|Camera capture and photo upload"></li>
+<li data-t="Analisis AI luar talian selepas muat turun awal|Offline AI after initial download"></li>
+<li data-t="Peta kebun dan kod QR pokok|Farm map and plant QR codes"></li>
+<li data-t="Ramalan cuaca setempat tanpa sensor|Local forecasts without farm sensors"></li>
+</ul>
+<a href="#scan" data-t="Cuba imbasan|Try the scanner"></a>
+</article>
+<article>
+<h3 data-t="Mekanisme / Reka Bentuk Penyelesaian|Mechanism / Solution Design"></h3>
+<ul>
+<li data-t="Utamakan pokok untuk pemeriksaan|Prioritise plants for inspection"></li>
+<li data-t="Bandingkan foto antara lawatan|Compare photos across visits"></li>
+<li data-t="Tandakan kes untuk semakan pakar|Flag cases for expert review"></li>
+<li data-t="Kongsi laporan pemeriksaan mingguan|Share weekly inspection reports"></li>
+</ul>
+<a href="#summary" data-t="Buka laporan|Open weekly report"></a>
+</article>
+</div>
+<p data-t="Ujian menggunakan foto awam. Pengesahan di Kampung Bekor masih belum dijalankan. TaniSense tidak dapat mengesahkan jangkitan virus.|Tests used public images. Field validation in Kampung Bekor is pending. TaniSense cannot confirm a viral infection."></p>
+</div>
+</section>
+<section id="twin">
+<small data-t="Kebun digital · simulasi|Digital farm · simulation"></small>
+<div class="rowTitle"><h2 data-t="Kebun 3D|3D farm"></h2><a href="#map" data-t="Satelit|Satellite"></a></div>
+<div class="chips"><select id="layout" aria-label="Layout"><option value="rows" data-t="Baris ilustrasi|Illustrated rows"></option><option value="pins" data-t="Pin tersimpan|Saved pins"></option></select>
+<select id="zoneFocus" aria-label="Zone"></select><select id="tree" aria-label="Plant"></select><select id="groveFarm" aria-label="Farm"></select><button id="overview" data-t="Semua|Overview"></button></div>
+<div id="landscape"><div id="farmScene"></div>
+<div id="groveModes">
+<button data-view="explore" data-t="Teroka|Explore"></button>
+<button data-view="heat" data-t="Peta haba|Heatmap"></button>
+<button data-view="history" data-t="Sejarah|Timeline"></button>
+<button data-view="route" data-t="Periksa|Inspection"></button>
+<button id="fly" data-view="flight" data-t="Terbang|Flyover"></button>
+</div>
+<div id="sceneLabel"></div><div id="zoomTools"><button id="near" aria-label="Zoom in">+</button><button id="far" aria-label="Zoom out">−</button></div>
+<div id="walkPad" hidden><button data-step="1" data-t="Maju|Forward"></button><button data-step="-1" data-t="Undur|Back"></button></div></div>
+<div id="sceneTime" hidden><button id="scenePlay"></button><input type="range" id="sceneSeek" min="0" step="1" aria-label="Visit"><time id="sceneWhen"></time></div>
+<div class="groveActions">
+<select id="skyMode" aria-label="Sky"><option value="auto" data-t="Cuaca automatik|Auto weather"></option><option value="day" data-t="Siang|Day"></option><option value="evening" data-t="Senja|Sunset"></option><option value="night" data-t="Malam|Night"></option><option value="rain" data-t="Hujan|Rain"></option></select>
+<button id="xray">X-Ray</button><button id="walk" data-t="Berjalan|Walk"></button><button id="solo" data-t="Asingkan pokok|Isolate tree"></button><button id="moveTree" data-t="Alih pokok|Move trees"></button>
+</div>
+<div id="groveLegend" hidden></div>
+<div id="routeCard" class="surface" hidden><strong id="routeTitle"></strong><p data-t="Turutan berdasarkan keutamaan pemeriksaan. Garisan menghubungkan pokok dan tidak mengambil kira halangan.|Ordered by inspection priority. Lines connect trees and do not account for obstacles."></p><div id="routeList"></div></div>
+<div class="groveRecord"><img id="treePhoto" alt="" hidden><div><div id="treeInfo" aria-live="polite"></div><div id="treeWhy"></div></div></div>
+<div class="chips"><label><span data-t="Daun ilustrasi|Illustrated leaf"></span> <select id="leafPick"><option value="" data-t="Pilih daun|Choose a leaf"></option></select></label><span id="leafPickInfo" aria-live="polite"></span></div>
+<div class="chips"><a href="#profile" data-t="Rekod pokok|Plant record"></a><a href="#scan" data-t="Imbas|Scan"></a><button id="focus" data-t="Skrin penuh|Full screen"></button></div>
+<details id="groveSettings"><summary data-t="Zon dan imej satelit|Zones and satellite image"></summary>
+<form id="zoneEditor" class="groveActions"><label><span data-t="Zon pokok terpilih|Selected tree zone"></span> <input id="treeZone" maxlength="40"></label><button data-t="Simpan zon|Save zone"></button></form>
+<p data-t="Gunakan peta satelit untuk melukis sempadan dan menyimpan pin pokok. Pilih Pin tersimpan untuk melihatnya dalam 3D.|Use the satellite map to draw a boundary and save tree pins. Select Saved pins to see them in 3D."></p>
+<a href="#map" data-t="Edit peta satelit|Edit satellite map"></a>
+<p data-t="Import imej dari atas untuk rujukan visual sesi ini. Imej dipasang di tengah dan tidak dijajarkan dengan GPS. Buah dan saiz pokok ialah ilustrasi.|Import an overhead image as a visual reference for this session. It is centred, without GPS alignment. Fruit and plant sizes are illustrative."></p>
+<div class="groveActions"><input type="file" id="groundFile" accept="image/jpeg,image/png,image/webp"><label><span data-t="Skala|Scale"></span><input type="range" min="5" max="60" value="36" id="groundScale"></label><button id="clearGround" data-t="Buang imej|Remove image"></button></div></details><div class="surface timeline" id="groveHistory"><div class="rowTitle"><h3 data-t="Sejarah kebun|Farm timeline"></h3><time id="moment"></time></div>
+<div class="groveActions"><button id="replay" data-t="Main semula|Replay"></button><button id="dateSplit" data-t="Banding tarikh|Compare dates"></button></div>
+<div id="splitMaps" hidden><label><span data-t="Kiri|Left"></span><select id="firstDate"></select><canvas width="600" height="410"></canvas></label><label><span data-t="Kanan|Right"></span><select id="lastDate"></select><canvas width="600" height="410"></canvas></label><p id="splitNote"></p></div>
+<div id="bars"></div><input type="range" id="timeTravel" min="0" step="1" aria-label="Inspection history">
+<p id="timeStats"></p><p data-t="Gelung menunjukkan status terakhir direkodkan. Tanpa gelung, tiada rekod. Ketinggian pokok adalah ilustrasi.|Rings mark the last recorded status. No ring means no record. Tree heights are illustrative."></p></div>
+</section>
+<section id="scan">
+<small data-t="03 / Kamera|03 / Camera"></small>
+<h2 data-t="Imbas daun|Leaf scanner"></h2>
+<div class="split">
+<div id="frame"><video id="preview" hidden muted playsinline></video><canvas id="photo" width="640" height="480"></canvas><span data-t="Pilih gambar daun|Choose a leaf photo"></span><div id="viewfinder"></div></div>
+<div class="scanPanel">
+<label data-t="Pokok contoh|Sample plant" for="plant"></label> <select id="plant"></select>
+<p data-t="Isi bingkai dengan satu daun. Analisis warna dalam peranti ini boleh menanda latar belakang juga. Ia tidak mengenal pasti virus.|Fill the frame with one leaf. On-device color analysis can also flag the background. It cannot identify a virus."></p>
+<input id="camera" type="file" accept="image/*" capture="environment" hidden>
+<input id="upload" type="file" accept="image/*" hidden>
+<button id="snap" data-t="Kamera|Camera"></button> <button id="pick" data-t="Muat naik|Upload"></button>
+<div id="captureBar" hidden><button id="capture" data-t="Ambil foto|Capture"></button> <button id="closeCamera" data-t="Batal|Cancel"></button></div>
+<p id="lensState" role="status"></p>
+<div class="fieldTools" id="coach"><strong data-t="Panduan foto|Photo coach"></strong><p id="coachTip"></p></div>
+<button data-library="farm" data-t="Kajian pertanian|Agriculture research"></button>
+<progress id="inference" hidden aria-label="Analyzing"></progress>
+<div id="sweepTools" hidden><label for="wipe" data-t="Asal ↔ Tanda warna|Original ↔ Color overlay"></label><input type="range" id="wipe" min="0" max="100" value="100"><div id="scanGauge"></div></div>
+<p id="result" role="status"></p>
+</div></div>
+<div id="review" hidden>
+<aside class="classifier"><small>MobileNetV3 · Beta</small>
+<output id="leafResult" aria-live="polite"></output>
+<p data-t="Tiga corak sahaja. Tidak mengesan virus. Skor bukan kebarangkalian penyakit. Dapatkan pengesahan pegawai pertanian.|Three visual classes only. Cannot detect viruses. The score is not a disease probability. Ask an agricultural adviser to confirm."></p>
+<a href="ml/README.txt" data-t="Data dan penilaian|Data and evaluation"></a><button id="explain" hidden data-t="Lihat sebab padanan|Explain match"></button>
+<div id="heat" hidden><canvas id="mask"></canvas><label for="heatSlide" data-t="Asal ↔ Pengaruh kawasan|Original ↔ Region influence"></label><input type="range" id="heatSlide" min="0" max="100" value="100"><p data-t="Petak jingga menunjukkan bahagian yang mempengaruhi skor apabila ditutup. Ini bukan lokasi penyakit.|Orange tiles show where masking reduced the score. They do not locate disease."></p></div>
+</aside>
+<label for="feedback" data-t="Semakan petani|Farmer feedback"></label><select id="feedback"><option value="" data-t="Belum disemak|Unreviewed"></option><option value="agree" data-t="Setuju|Agree"></option><option value="review" data-t="Perlu semakan pakar|Needs expert review"></option></select>
+<button id="vision" data-t="Semak kemungkinan penyakit · AI|Review possible diseases · AI"></button><output id="findings"></output><button id="overlay"></button>
+<label for="note" data-t="Catatan pemeriksaan|Inspection notes"></label><textarea id="note" maxlength="500"></textarea>
+<select id="status"></select>
+<button id="save" data-t="Simpan lawatan|Save visit"></button>
+<button id="report" data-t="Muat turun laporan|Download report"></button>
+<p data-t="Dua foto terakhir setiap pokok disimpan dalam pelayar ini sahaja.|Only the last two photos per plant are retained in this browser."></p>
+</div>
+</section>
+<section id="feed">
+<small data-t="Perpustakaan · AI dan pertanian|Library · AI and agriculture"></small>
+<h2 data-t="Berita kajian|Research feed"></h2>
+<div class="feedIntro"><span data-t="Semak sumber, kaedah dan batasan sebelum menggunakan hasil penyelidikan.|Check sources, methods and limitations before applying a finding."></span>
+<a href="https://pipress.xyz/feed?domain=foundation-models" target="_blank" rel="noreferrer">PiPress</a></div>
+<div class="libraryBar">
+<div><small data-t="Alat perpustakaan|Library tools"></small><h3 id="shelfCount"></h3></div>
+<button id="bookmarks" aria-pressed="false" data-t="Disimpan|Saved"></button>
+<button id="exportShelf" data-t="Muat turun senarai|Download list"></button>
+<button id="libraryCommands" aria-haspopup="dialog" data-t="Alat|Tools"></button>
+</div>
+<details id="galaxy"><summary data-t="Galaksi kajian|Research galaxy"></summary>
+<p data-t="Garis menghubungkan kertas dengan topik, bukan sitasi. Pilih titik untuk membaca.|Lines connect papers to topics, not citations. Select a dot to read."></p>
+<div id="network"></div><div id="paperFocus"></div></details>
+<div id="topics"></div>
+<div id="feedFilters">
+<label><span data-t="Carian|Search"></span><input type="search" id="paperQuery" placeholder="MobileNetV3"></label>
+<label><span data-t="Sumber|Source"></span><select id="paperType">
+<option value="" data-t="Semua|All"></option>
+<option value="selected">PiPress → arXiv</option><option value="paper">arXiv</option>
+<option value="local">TaniSense</option><option value="remote">Crossref</option></select></label>
+<label><span data-t="Dari|From"></span><input type="date" id="paperFrom"></label>
+<label><span data-t="Sehingga|Through"></span><input type="date" id="paperTo"></label>
+<label><span data-t="Susunan|Sort"></span><select id="paperOrder"><option value="recent" data-t="Terbaharu|Newest"></option><option value="early" data-t="Terlama|Oldest"></option><option value="review" data-t="Ulasan sendiri dahulu|Curated first"></option></select></label>
+</div>
+<div class="feedTools"><button id="clearFeed" data-t="Tetap semula|Reset"></button><button id="pullPapers" data-t="Segarkan Crossref|Refresh Crossref"></button></div>
+<p class="libraryHelp" data-t="Bintang menyimpan nota, panduan dan petikan yang tersedia pada peranti ini. Artikel penuh memerlukan sambungan.|Star a paper to keep notes, reading guides and available excerpts on this device. Full articles require a connection."></p>
+<p id="feedSource" role="status"></p><div id="feedCount" aria-live="polite"></div>
+<div id="articles"></div><button id="pageMore" data-t="Lihat lagi|Show more"></button>
+</section>
+<section id="lab">
+<a class="feedLink" href="#feed" data-t="Berita kajian|Research feed"></a>
+<small>03B / Research Lab</small>
+<h2 data-t="Bukti ujian|Test results"></h2>
+<div class="fieldTools"><h3 data-t="Ketelusan AI|AI transparency"></h3>
+<div class="chips"><a href="#eval" data-t="Model dan data|Model and data"></a><a href="#bench" data-t="Perbandingan|Benchmarks"></a><a href="ml/README.txt" data-t="Sumber data|Dataset sources"></a></div>
+<details><summary data-t="Semakan lapangan|Field validation"></summary>
+<p id="fieldCounts"></p>
+<p data-t="Rekodkan maklum balas pakar selepas pemeriksaan. Catatan ini belum disahkan secara bebas dan tidak melatih model secara automatik.|Record an adviser’s feedback after inspection. These entries are unverified and do not automatically train the model."></p>
+<form id="adviser"><label><span data-t="Lawatan|Visit"></span><select id="reviewVisit" required></select></label>
+<label><span data-t="Penilaian pakar|Adviser assessment"></span><select id="assessment"><option value="agree" data-t="Setuju|Agree"></option><option value="correct" data-t="Pembetulan|Correction"></option><option value="unknown" data-t="Tidak pasti|Inconclusive"></option></select></label>
+<label><span data-t="Catatan atau pembetulan|Notes or correction"></span><input required maxlength="300" id="correction" pattern=".*\S.*"></label>
+<button data-t="Simpan semakan|Save review"></button></form>
+<button id="reviewExport" data-t="Eksport semakan|Export reviews"></button><p id="reviewMsg" role="status"></p></details></div>
+<a href="#outcomes" data-t="Gambaran projek|Project overview"></a>
+<p data-t="Bolehkah telefon membantu petani memilih daun pisang untuk pemeriksaan lanjut tanpa internet?|Can an offline phone help a farmer decide which banana leaves need a closer look?"></p>
+<div class="labPanel">
+<small data-t="Ujian Chrome · 258 foto|Chrome test · 258 photos"></small>
+<div class="ribbon" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="key"><span data-t="152 padanan betul|152 correct matches"></span><span data-t="11 padanan salah|11 wrong matches"></span><span data-t="95 tidak pasti|95 inconclusive"></span></div>
+<p data-t="Aplikasi memberi padanan untuk 163 daripada 258 foto (63.2%). 152 daripada 163 padanan itu betul (93.3%).|The app returned a match for 163 of 258 photos (63.2%). Of those 163 matches, 152 were correct (93.3%)."></p>
+</div>
+<p data-t="Sebelum perubahan, 10 daripada 25 keputusan yang kelihatan sihat mempunyai label penyakit. Kini aplikasi meminta pemeriksaan semula. Kami menggunakan set ujian yang sama untuk memilih dan menilai perubahan ini. Ujian bebas masih diperlukan.|Before the change, 10 of 25 healthy-looking results had disease labels. The scanner now asks for another inspection instead. We used the same test set to choose and measure this change. Independent testing is still needed."></p>
+<p data-t="Ujian ini tidak mengukur pengesanan virus, amaran awal atau penjimatan hasil. Tiada keputusan ladang tempatan lagi.|This test does not measure virus detection, earlier warnings or crop savings. Local farm results are still pending."></p>
+<details id="bench"><summary data-t="Perbandingan empat kaedah|Four methods compared"></summary>
+<p data-t="1,030 foto latihan · 258 foto ujian. Semua kaedah membuat ramalan tanpa saringan pada pembahagian yang sama.|1,030 training photos · 258 held out. Each method predicted every image on the same split."></p>
+<table><tr><th data-t="Kaedah|Method"></th><th data-t="Ketepatan|Accuracy"></th><th data-t="Seimbang|Balanced"></th><th>Macro F1</th></tr>
+<tr><th data-t="Majoriti|Majority"></th><td>63.2%</td><td>33.3%</td><td>0.258</td></tr>
+<tr><th>RGB + logistic</th><td>51.2%</td><td>56.8%</td><td>0.488</td></tr>
+<tr><th>MobileNetV3 + 5-NN</th><td>76.4%</td><td>71.4%</td><td>0.686</td></tr>
+<tr><th>MobileNetV3 + logistic</th><td>79.1%</td><td>79.5%</td><td>0.742</td></tr></table>
+<p data-t="Skor seimbang memberi berat sama kepada setiap kelas. 163 daripada 258 imej ujian berlabel Xanthomonas.|Balanced accuracy gives each class equal weight. Xanthomonas accounts for 163 of the 258 test images."></p>
+</details>
+<details><summary data-t="Ujian kegagalan|Failure tests"></summary>
+<p data-t="Tiada padanan untuk 26 foto yang digelapkan, 26 foto yang dikaburkan dan empat ilustrasi. Sampel kecil ini tidak mewakili semua tumbuhan atau kamera.|No matches on 26 darkened photos, 26 blurred photos and four illustrations. These small tests cannot establish reliability on other plants or cameras."></p>
+<p data-t="Tanpa sambungan, pengimbas terus berfungsi. Data cuaca yang tidak tersedia dilabelkan.|With external requests blocked, scanning continued and the weather panel reported unavailable data."></p>
+<a href="ml/README.txt" data-t="Kaedah dan sumber|Method and sources"></a></details>
+<details id="eval"><summary data-t="Model asal · Python|Original model · Python"></summary>
+<p data-t="204 / 258 padanan betul (79.1%). Selepas saringan, 170 / 193 betul dan 65 tidak pasti. Belum diuji di Kebun Ayah.|204 / 258 matches correct (79.1%). After filtering, 170 / 193 correct and 65 uncertain. Not validated at Kebun Ayah."></p>
+<table><caption data-t="Baris sebenar, lajur ramalan|Actual rows, predicted columns"></caption><tr><th></th><th data-t="Sihat|Healthy"></th><th>Sigatoka</th><th>Xanthomonas</th></tr>
+<tr><th data-t="Sihat|Healthy"></th><td>22</td><td>3</td><td>6</td></tr>
+<tr><th>Sigatoka</th><td>2</td><td>59</td><td>3</td></tr>
+<tr><th>Xanthomonas</th><td>21</td><td>19</td><td>123</td></tr></table>
+<table><caption>Python · MobileNetV3</caption><tr><th>Class</th><th>Precision</th><th>Recall</th><th>F1</th></tr>
+<tr><th data-t="Sihat|Healthy"></th><td>48.9%</td><td>71.0%</td><td>0.579</td></tr><tr><th>Sigatoka</th><td>72.8%</td><td>92.2%</td><td>0.814</td></tr><tr><th>Xanthomonas</th><td>93.2%</td><td>75.5%</td><td>0.834</td></tr></table></details>
+</section>
+<section id="map">
+<small data-t="04 / Satelit · plot contoh|04 / Satellite · demo farm"></small>
+<div class="rowTitle"><h2 data-t="Peta kebun|Farm map"></h2><a class="mapCTA" href="#twin" data-t="Buka kebun 3D|Open 3D farm"></a></div>
+<div id="mapTools">
+<div class="mapSearch"><input id="mapQuery" type="search" aria-label="Search plant ID or name" maxlength="80"><select id="mapZone" aria-label="Zone"></select><select id="mapPins" aria-label="Pin status"><option value="all" data-t="Semua lokasi|All locations"></option><option value="yes" data-t="Ada pin|Mapped"></option><option value="no" data-t="Tiada pin|Unmapped"></option></select><button id="mapReset" data-t="Tetap semula|Reset"></button></div>
+<div id="mapStatuses"></div>
+<div id="mapMatches" role="status"></div><div id="mapResults"></div>
+</div>
+<div class="mapTop"><div id="mapViews"><button id="showSatellite" aria-pressed="true" data-t="Satelit|Satellite"></button><button id="showRows" aria-pressed="false" data-t="Pelan baris|Row plan"></button></div><a href="#location" id="mapPlace"></a></div>
+<div id="satView">
+<div id="satellite" aria-label="Satellite map"></div>
+<div id="tileNotice" role="status"></div>
+<div class="mapTop"><strong id="area"></strong><span id="perimeter"></span><button id="centerMap" data-t="Pusatkan|Recenter"></button><button id="fitFarm" data-t="Lihat lot|Fit plot"></button></div>
+<div class="chips">
+<button id="trace" data-t="Lukis sempadan|Draw boundary"></button>
+<button id="pinPlant"></button>
+<button id="removePin" data-t="Buang pin|Remove pin"></button>
+<button id="undoPoint" data-t="Undur|Undo"></button>
+<button id="finishPlot" data-t="Simpan lot|Save plot"></button>
+<button id="cancelEdit" data-t="Batal|Cancel"></button>
+<button id="deletePlot" data-t="Padam lot|Clear boundary"></button>
+</div>
+<p id="mapAdvice" role="status"></p>
+</div>
+<div id="rowView" hidden>
+<small data-t="Pelan baris · bukan GPS|Row plan · schematic"></small>
+<div id="legend"></div><div class="plot"><div id="grid"></div></div>
+</div>
+<div id="mapSelection"><img id="mapPhoto" alt="" hidden><div>
+<div class="chips"><label for="plantPin" data-t="Pokok dipilih|Selected plant"></label><select id="plantPin"></select></div>
+<strong id="mapDetails"></strong><p id="mapLast"></p><p id="mapReason"></p>
+<div class="chips"><a class="mapCTA" href="#profile" data-t="Rekod pokok|Plant record"></a><a class="mapCTA" href="#scan" data-t="Imbas|Scan"></a><a class="mapCTA" href="#compare" data-t="Banding|Compare"></a><button id="locateTree"></button></div></div></div>
+<div class="mapTop"><span id="mapCoverage"></span><button id="geoExport" data-t="Eksport GeoJSON|Export GeoJSON"></button></div>
+<form id="profile" class="entry"><label><span data-t="Nama pokok|Plant name"></span><input id="nickname" maxlength="36"></label><label><span data-t="Zon|Zone"></span><input id="zone" maxlength="32"></label><button data-t="Simpan profil|Save profile"></button></form>
+<div class="chips"><a id="tag" download><img alt="QR" width="88" height="88"> <span data-t="Muat turun tag QR|Download QR tag"></span></a>
+<button id="findTag" data-t="Cari ID pokok|Find plant ID"></button></div>
+<div id="history"></div><a href="#scan" data-t="Imbas pokok ini|Scan this plant"></a>
+</section>
+<section id="forecast">
+<small id="region"></small>
+<div class="rowTitle"><h2 data-t="Cuaca kebun|Farm weather"></h2><div class="chips"><a id="wxChange" href="#location" data-t="Tukar lokasi|Change location"></a><button id="refresh" data-t="Segarkan|Refresh"></button></div></div>
+<div id="met" role="status"></div>
+<div id="wxPanel" hidden>
+<div id="wxHero"><div><small id="wxPlace"></small><strong id="wxTemp"></strong><div id="wxCondition"></div></div><div id="wxSymbol" aria-hidden="true"></div><div id="wxMetrics"></div></div>
+<div id="wxPlan"><h3 data-t="Rancang lawatan|Plan a visit"></h3><strong id="wxWindow"></strong><p id="wxMethod"></p></div>
+<div id="wxForecast">
+<div class="rowTitle"><h3 data-t="Ramalan setiap jam|Hourly forecast"></h3><select id="wxMetric" aria-label="Weather variable"><option value="precipitation_probability" data-t="Peluang hujan|Rain chance"></option><option value="temperature_2m" data-t="Suhu|Temperature"></option><option value="relative_humidity_2m" data-t="Kelembapan|Humidity"></option><option value="wind_speed_10m" data-t="Angin|Wind"></option></select></div>
+<div id="wxDays"></div><div id="wxHours" tabindex="0"></div>
+<p id="wxDayInfo"></p></div>
+<h3 data-t="Ringkasan tujuh hari|Seven-day outlook"></h3><div id="week"></div>
+</div>
+<p class="insight" id="outlook"></p><a href="https://open-meteo.com/">Open-Meteo</a>
+<div id="location">
+<strong data-t="Lokasi kebun|Farm location"></strong>
+<p id="currentPlace"></p>
+<form class="entry" id="placeSearch">
+<label><span data-t="Cari bandar atau kampung di seluruh dunia|Search for a city or village worldwide"></span><input type="search" id="placeQuery" placeholder="Ipoh" minlength="2" maxlength="90" required></label>
+<button data-t="Cari|Search"></button></form>
+<div class="chips" id="places"></div>
+<div class="chips"><button id="gps" data-t="Guna lokasi saya|Use my location"></button>
+<button id="homePlace" data-t="Kembali ke Kampung Bekor|Reset to Kampung Bekor"></button></div>
+<details id="coords"><summary data-t="Masukkan koordinat|Enter coordinates"></summary>
+<form class="entry" id="setCoords">
+<label><span data-t="Latitud|Latitude"></span><input id="lat" type="number" min="-90" max="90" step="any" required></label>
+<label><span data-t="Longitud|Longitude"></span><input id="lng" type="number" min="-180" max="180" step="any" required></label>
+<label><span data-t="Nama tempat (pilihan)|Place name (optional)"></span><input id="placeLabel" maxlength="60"></label>
+<button data-t="Simpan lokasi|Save location"></button>
+</form></details>
+<p data-t="Open-Meteo menerima carian dan koordinat ramalan. Lokasi disimpan untuk kebun ini sahaja.|Open-Meteo receives searches and forecast coordinates. The location is saved for this farm only."></p>
+<output id="placeMessage" aria-live="polite"></output>
+<a id="mapLink" target="_blank" rel="noreferrer" data-t="Buka dalam Google Maps|Open in Google Maps"></a>
+</div>
+</section>
+<section id="compare">
+<small data-t="06 / Perbandingan|06 / Comparison"></small>
+<div class="rowTitle"><h2 data-t="Dulu dan kini|Then and now"></h2><a class="compareCTA" href="#scan" data-t="Imbas daun|Scan a leaf"></a></div>
+<div class="compareBar"><div class="compareTabs"><button id="visitMode" data-t="Rekod lawatan|Saved visits"></button><button id="uploadMode" data-t="Dua foto|Upload photos"></button></div><select id="comparePlant" aria-label="Plant"></select></div>
+<div class="compareFields" id="visitPick"><label><span data-t="Dulu|Before"></span><select id="visitBefore"></select></label><label><span data-t="Kini|After"></span><select id="visitAfter"></select></label></div>
+<div class="compareFields" id="uploadPick" hidden><label><span data-t="Foto dahulu|Before photo"></span><input id="old" type="file" accept="image/*"></label><label><span data-t="Foto terkini|After photo"></span><input id="new" type="file" accept="image/*"></label></div>
+<p id="pair" role="status"></p>
+<div class="compareBar"><div class="compareTabs"><button id="wipeMode" data-t="Gelongsor|Slider"></button><button id="sideMode" data-t="Sebelah menyebelah|Side by side"></button></div><div class="compareZoom"><button id="lessZoom" aria-label="Zoom out">−</button><button id="resetZoom">1×</button><button id="moreZoom" aria-label="Zoom in">+</button></div></div>
+<div id="viewer"><div class="photoPanel" id="laterPanel"><img id="after" alt=""><span></span></div><div class="photoPanel" id="earlierPanel"><img id="before" alt=""><span></span></div><i></i><b data-t="Dulu|Before"></b><b data-t="Kini|After"></b></div>
+<input id="slider" type="range" value="50" aria-label="Dulu / Now">
+<div id="compareReadings" hidden>
+<div class="compareFields"><div id="beforeInfo"></div><div id="afterInfo"></div></div>
+<div class="compareBar"><strong id="colourDelta"></strong><button id="exportComparison" data-t="Muat turun ringkasan|Download summary"></button></div>
+<p data-t="Peratus piksel kuning atau perang boleh berubah dengan cahaya, sudut dan latar. Perubahan warna tidak mengesahkan penyakit.|Lighting, angle and background affect the percentage of yellow or brown pixels. Colour changes cannot confirm disease."></p></div>
+<div class="fieldTools" id="compareTimeline"><strong data-t="Garis masa warna daun|Leaf colour timeline"></strong><p id="colourCaption"></p><div id="colourHistory"></div><a href="#map" data-t="Pilih pokok|Choose plant"></a></div>
+</section>
+<section id="assistant">
+<small data-t="07 / Bantuan kebun|07 / Farm support"></small>
+<h2 data-t="Tanya Tani|Ask Tani"></h2>
+<div id="taniHero"><div><button id="orb" aria-label="Tani voice"><i></i><span>Tani</span></button><div id="orbState" role="status"></div></div>
+<div><small id="taniFarm"></small><h3 id="taniHello"></h3><p id="taniBrief"></p>
+<label><span data-t="Pokok aktif|Active plant"></span> <select id="taniPlant"></select></label></div></div>
+<div id="genBar"><div><strong id="genStatus" role="status"></strong><p id="genHint"></p></div><button id="genConnect" data-t="Semak sambungan|Check connection"></button></div>
+<div class="rowTitle taniTitle"><h3 data-t="Soalan pantas|Quick questions"></h3><span data-t="Dijawab pada peranti ini|Answered on this device"></span></div>
+<div class="chips" id="taniTopics">
+<button data-topic="today" data-t="Hari ini|Today"></button>
+<button data-topic="plant" data-t="Rekod pokok|Plant record"></button>
+<button data-topic="visit" data-t="Masa lawatan|Visit time"></button>
+<button data-topic="weather" data-t="Cuaca|Weather"></button>
+<button data-topic="progress" data-t="Perubahan daun|Leaf changes"></button>
+<button data-topic="inspect" data-t="Pemeriksaan|Inspections"></button>
+<button data-topic="research" data-t="Rujukan|Research"></button><button data-topic="weekly" data-t="Minggu ini|This week"></button>
+<button data-topic="map" data-t="Liputan peta|Map coverage"></button>
+<button data-topic="money" data-t="Buku tunai|Cash book"></button>
+</div>
+<details id="bmHelp"><summary data-t="Panduan pisang · Model BM|Banana guide · Malay model"></summary>
+<div class="chips" id="malaysiaExamples"><button>Beza layu Fusarium dan Moko?</button><button>Apa maksud klorosis?</button><button>Pengeluaran pisang Kuala Kangsar 2024?</button></div>
+<p data-t="Latihan MY 2 menggunakan 2,162 soalan berasaskan angka daerah 2017–2023, 450 variasi berdasarkan 15 nota Jabatan Pertanian dan 312 contoh latihan terdahulu. Soalan ini dijana, bukan transkrip petani. Angka dalam jawapan disemak terus daripada jadual 2017–2024. Statistik ini tidak mengukur kes penyakit.|MY 2 used 2,162 examples based on 2017–2023 district figures, 450 variations from 15 summaries of Department of Agriculture guidance and 312 earlier examples. Questions were generated for training. Numeric answers use the 2017–2024 tables directly. These statistics do not measure disease cases."></p>
+<p>OpenDOSM · KPKM, DOA, DOSM · <a href="https://open.dosm.gov.my/ms-MY/data-catalogue/crops_district_area">Keluasan</a> · <a href="https://open.dosm.gov.my/ms-MY/data-catalogue/crops_district_production">Pengeluaran</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+<p data-t="Penjana tempatan menggunakan Qwen2.5 0.5B dengan penyesuaian LoRA. Soalan BM dihantar ke perkhidmatan pada komputer ini apabila tersedia. Semak jawapan dengan pegawai pertanian. Latihan pertama menggunakan 2,690 contoh sintetik daripada 26 nota, termasuk 480 rekod simulasi.|The local generator uses Qwen2.5 0.5B with a LoRA adapter. Malay questions go to a service on this computer when available. Check answers with an agricultural adviser. Initial training used 2,690 synthetic examples based on 26 notes, including 480 simulated visits."></p>
+<p data-t="Pengelas topik sandaran|Fallback topic classifier"></p>
+<div class="chips" id="bmExamples"><button data-t="Bila boleh tuai pisang?|When can I harvest bananas?"></button><button data-t="Pisang apa sesuai untuk kerepek?|Which banana varieties are suitable for chips?"></button><button data-t="Macam mana nak elak buah lebam?|How do I prevent bruising during handling?"></button><button data-t="Cara menggred pisang?|How do I grade fruit?"></button></div>
+<p data-t="Model kecil ini mengenal pasti topik soalan. Jawapan tempatan menggunakan rekod kebun, ramalan dan panduan Jabatan Pertanian. Ia tidak mengesahkan penyakit.|A small offline model identifies the question topic. Local replies use farm records, forecasts and Department of Agriculture guidance. They cannot confirm disease."></p>
+<p data-t="Latihan menggunakan 11,514 contoh umum dan 920 contoh kebun daripada 184 frasa asas. Model sahaja mengenal pasti 31 daripada 48 topik soalan ujian dengan betul. Belum diuji dengan petani.|Training used 11,514 general examples and 920 farm examples from 184 base phrases. The model alone matched 31 of 48 test questions to the intended topic. Farmer testing is pending."></p>
+<p>Amazon Science · <a href="https://huggingface.co/datasets/AmazonScience/massive" target="_blank" rel="noreferrer">MASSIVE ms-MY</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a> · <span data-t="Label diubah untuk latihan topik.|Labels adapted for topic training."></span></p>
+</details>
+<div id="taniToolbar"><button id="taniChat" data-t="Perbualan|Chat"></button><button id="taniSaved"></button><button id="taniDownload" data-t="Muat turun|Download"></button><button id="taniClear" data-t="Kosongkan perbualan|Clear chat"></button></div>
+<div id="chat" role="log" aria-live="polite"></div>
+<div id="taniShelf" hidden></div>
+<form id="ask"><label for="question" data-t="Soalan anda|Your question"></label>
+<textarea id="question" required maxlength="900" rows="2"></textarea>
+<div id="taniOptions"><label id="cloudOption" hidden><input type="checkbox" id="taniCloud"> <span data-t="Tanya AI awan|Ask cloud AI"></span></label><span id="mode"></span><span id="questionLength">0 / 900</span></div>
+<button type="submit" id="send" data-t="Tanya|Ask"></button>
+<button type="button" id="mic" data-t="Suara|Dictate"></button>
+<button type="button" id="speak" data-t="Baca jawapan|Read answer"></button>
+</form>
+<p id="voiceInfo" role="status"></p>
+<div id="suggestions" class="chips"></div>
+</section>
+<section id="summary"><strong id="farmHeading"></strong>
+<small data-t="08 / Tujuh hari terakhir|08 / Last seven days"></small>
+<h2 data-t="Laporan kebun|Farm report"></h2>
+<div id="weekly" class="insight"></div>
+<button id="whatsapp" data-t="Kongsi melalui WhatsApp|Share via WhatsApp"></button>
+<button id="exportWeek" data-t="Muat turun laporan|Download report"></button>
+<button id="interpret" data-t="Ulasan AI|AI commentary"></button>
+<output id="commentary"></output>
+</section>
+<section id="money">
+<div class="fieldTools" id="impact">
+<h3 data-t="Anggaran penjimatan|Savings estimate"></h3>
+<p data-t="Contoh bagi satu musim. Ubah andaian untuk kebun anda. Keberkesanan masih belum diukur.|One-season example. Adjust the assumptions for your farm. Effectiveness has yet to be measured."></p>
+<form id="scenario">
+<label><span data-t="Jangkaan pokok hilang|Expected plants lost"></span><input id="atRisk" type="number" min="0" required></label>
+<label><span data-t="Nilai setiap pokok (RM)|Value per plant (RM)"></span><input id="unitValue" type="number" min="0" max="1000000" step=".01" value="30" required></label>
+<label><span data-t="Kerugian yang dapat dielak (%)|Assumed losses avoided (%)"></span><input id="avoided" type="number" min="0" max="100" value="20" required></label>
+<label><span data-t="Kos tambahan (RM)|Extra costs (RM)"></span><input id="extraCost" type="number" min="0" max="100000000" step=".01" value="0" required></label>
+</form><output id="netSaving"></output><p id="formula"></p></div>
+<small>08B / MYR</small><h2 data-t="Buku tunai|Cash book"></h2>
+<div id="balance"></div>
+<form id="ledger" class="entry">
+<label><span data-t="Jenis|Type"></span><select id="kind"><option value="expense" data-t="Belanja|Expense"></option><option value="income" data-t="Jualan|Income"></option><option value="loss" data-t="Anggaran kerugian|Estimated loss"></option></select></label>
+<label>RM<input id="amount" type="number" required min="0.01" max="99999999" step=".01"></label>
+<label><span data-t="Butiran|Description"></span><input id="memo" required maxlength="70"></label>
+<button data-t="Tambah|Add entry"></button></form>
+<div id="entries"></div><button id="print" data-t="Cetak / Simpan PDF|Print / Save PDF"></button>
+</section>
+<section id="sync"><div id="preferences" class="chips"></div>
+<small>08C / TaniSense</small><h2 data-t="Akaun saya|My account"></h2>
+<p id="offline"></p>
+<button id="install" hidden data-t="Pasang aplikasi|Install app"></button>
+<p data-t="Rekod kekal dalam pelayar ini. Sandaran akaun merangkumi semua kebun dan foto. Gunakan peranti peribadi.|Records remain in this browser. Account backups include all farms and photos. Use a private device."></p>
+<form id="account" class="entry" hidden>
+<label><span data-t="Nama pengguna|Username"></span><input id="username" autocomplete="username" required pattern="[A-Za-z0-9_]{3,32}"></label>
+<label><span data-t="Kata laluan (12+)|Password (12+)"></span><input type="password" autocomplete="current-password" id="password" required minlength="12" maxlength="128"></label>
+<button value="login" data-t="Log masuk|Sign in"></button><button value="register" data-t="Daftar|Register"></button></form>
+<div id="signed" hidden><button id="backup" data-t="Sandarkan|Back up"></button> <button id="restore" data-t="Pulihkan|Restore"></button> <button id="logout" data-t="Log keluar|Sign out"></button></div>
+<output id="accountStatus"></output>
+</section>
+<section id="story"><div class="storyImage"></div>
+<small>09 / Perak · Malaysia</small>
+<h2 data-t="Cerita kami|Our story"></h2>
+<blockquote>
+<span lang="ms">Semuanya bermula di kebun pisang ayah saya di Kampung Bekor. Apabila banyak pokok mati akibat penyakit yang disyaki berpunca daripada virus, saya mula mencari cara untuk membantu ayah melihat perubahan pada daun lebih awal. Kini kami boleh membandingkan gambar pokok yang sama dari satu lawatan ke lawatan seterusnya.</span>
+<span lang="en">It started on my father’s banana farm in Kampung Bekor. When he lost plants to a suspected viral disease, I wanted to help him spot changes earlier. Now we can compare photos of the same plant from one visit to the next.</span>
+</blockquote>
+</section>
+</main>
+<footer><video aria-hidden="true" muted loop playsinline preload="none" poster="dusk.jpg" src="dusk.mp4"></video>
+<small>10 / TaniSense AI</small>
+<h2>Kebun <em>Ayah</em></h2>
+<button class="launch" data-t="Demo|Demo"></button> <button id="contactOpen" aria-haspopup="dialog" data-t="Hubungi & maklum balas|Contact & feedback"></button> <a href="#top" data-t="Kembali ke atas|Back to top"></a>
+</footer>
+<dialog id="contactBox" aria-labelledby="contactTitle">
+<div class="rowTitle"><strong id="contactTitle" data-t="Hubungi & maklum balas|Contact & feedback"></strong><button id="contactClose" aria-label="Close / Tutup">×</button></div>
+<p data-t="Salin mesej atau buka draf dan pilih penerima dalam aplikasi e-mel. Tiada mesej dihantar secara automatik.|Copy your message or open a draft and choose the recipient in your email app. Nothing is sent automatically."></p>
+<form id="contactForm">
+<label for="contactBody" data-t="Mesej anda|Your message"></label>
+<textarea id="contactBody" rows="5" maxlength="1000" required autofocus></textarea>
+<div class="chips"><button id="contactDraft" data-t="Buka draf e-mel|Open email draft"></button><button type="button" id="contactCopy" data-t="Salin mesej|Copy message"></button></div>
+<p id="contactHint" role="status"></p>
+</form></dialog>
+
+<script src="leaf.js"></script>
+<script src="farm.js"></script>
+<script>
+const control = document.querySelector('#motion')
+const preference = matchMedia('(prefers-reduced-motion: reduce)')
+let paused = preference.matches
+const visible = new Set()
+const titles = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    entry.target.classList.toggle('flowing', entry.isIntersecting)
+  }
+}, {threshold: 0.35})
+function decorate(title) {
+  title.setAttribute('aria-label', title.textContent)
+  const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT)
+  const nodes = []
+  while (walker.nextNode()) nodes.push(walker.currentNode)
+  let index = 0
+  for (const node of nodes) {
+    node.replaceWith(...node.data.split(/(\s+)/).map(word => {
+      if (!word.trim()) return word
+      const group = document.createElement('span')
+      group.className = 'word'
+      group.setAttribute('aria-hidden', 'true')
+      group.textContent = word
+      group.style.animationDelay = (-index++ * 0.9) + 's'
+      return group
+    }))
+  }
+  titles.observe(title)
+}
+document.querySelectorAll('h1,footer h2').forEach(decorate)
+function update() {
+  document.documentElement.classList.toggle('still', paused)
+  control.textContent = paused ? tr('Main animasi|Play motion') : tr('Jeda animasi|Pause motion')
+  control.title=control.textContent
+  document.body.classList.toggle('motionStopped',paused)
+  window.applyMotion?.()
+  document.querySelectorAll('video:not(#preview)').forEach(video => {
+    if (paused || document.body.classList.contains("eco") || document.hidden || !visible.has(video)) video.pause()
+    else video.play().catch(error => {
+      if (error.name === 'NotAllowedError') { paused = true; update() }
+    })
+  })
+}
+const observer = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (entry.isIntersecting) visible.add(entry.target)
+    else visible.delete(entry.target)
+  }
+  update()
+})
+document.querySelectorAll('video:not(#preview)').forEach(video => observer.observe(video))
+control.onclick = () => { paused = !paused; update() }
+preference.onchange = () => { paused = preference.matches; update() }
+document.addEventListener('visibilitychange', update)
+update()
+</script>
+<script src="assistant.js"></script>
+<script src="qr.js"></script><script src="tools.js"></script>
+</body></html>
+
+
+
+
+
+
+

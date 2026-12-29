@@ -1,0 +1,20 @@
+Ask Tani — Malay topic classifier v1
+Training source: Amazon Science, MASSIVE ms-MY, FitzGerald et al. (2022).
+https://huggingface.co/datasets/AmazonScience/massive/tree/e9957e4e8eb17fc67e3faf1a908829895653e775/ms-MY
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Adaptation: Map weather_query to weather and other general requests to help.
+11,514 general training utterances. 184 app-authored farm phrases expanded with
+five fixed patterns to 920 examples. No private records, messages or photos.
+Retrieve massive-{train,validation,test}.parquet from the above revision as
+.training/ms-{train,validation,test}.parquet, then run python train-bm.py with
+numpy, pyarrow and scikit-learn, followed by node tools-build.cjs.
+Binary word and character n-grams, L2 normalisation, linear SVM, quantised
+weights. The web app adds rules and selects prewritten or data-driven replies.
+Offline model alone: 31/48 correct farm topics. The 48 examples were later
+used for rule development and are no longer independent for the combined app.
+Subsequent check in BM mode: 14/16 topics matched on bm-check.txt (one newly
+authored question per farm topic). Misses: visit vs weather, comparison vs
+weekly report. No answer-quality or real-farmer evaluation.
+Banana guide source: Jabatan Pertanian Malaysia, Pakej Teknologi Pisang (2009).
+https://www.doa.gov.my/doa/resources/aktiviti_sumber/sumber_awam/penerbitan/pakej_teknologi/buah/pt_pisang_2009.pdf
+The guide informs written answers, not the model training data.

@@ -1,0 +1,16 @@
+today|berapa jumlah yang dah dilawat di ladang
+plant|tolong semak rekod A-09
+visit|saya nak pergi kebun bila cuaca elok
+weather|angin dan suhu dekat pokok saya hari ni
+progress|nak banding imej minggu lalu dengan sekarang
+inspect|bagi lima pokok yang kena periksa
+research|kat mana boleh baca jurnal
+weekly|boleh bagi laporan untuk seminggu
+map|dah pasang berapa pin dekat kebun
+money|baki hasil jualan tolak perbelanjaan
+disease|pisang ni ada penyakit ke
+variety|pisang awak sesuai untuk masak tak
+harvest|tandan macam mana dah boleh potong
+handling|ada tips untuk bawa buah supaya tak lebam
+grading|nak asingkan pisang ikut saiz dan kualiti
+photo|gambar saya tak fokus masa scan
