@@ -56,7 +56,7 @@ el('exportWeek').onclick=()=>{
 async function consult(task,text,image,chat=false){
   if(!connected)return hosted?tr('Log masuk untuk AI awan.|Sign in for cloud AI.'):tr(unavailable)
   const message=image?'Hantar foto daun ini kepada OpenAI untuk semakan?|Send this leaf photo to OpenAI for review?':'Hantar soalan atau ringkasan rekod dan ramalan kepada OpenAI? Tiada foto atau nota.|Send the question or records summary and forecast to OpenAI? No photos or saved notes.'
-  if(!confirm(tr(hosted?message.replaceAll('OpenAI','Vercel AI Gateway / OpenAI'):message)))return chat?null:tr('Dibatalkan.|Cancelled.')
+  if(!confirm(tr(hosted?message.replaceAll('OpenAI','Cloudflare Workers AI (Gemma)'):message)))return chat?null:tr('Dibatalkan.|Cancelled.')
   try{
     const response=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task,text,image,en}),signal:AbortSignal.timeout(45000)})
     if(response.status===401&&hosted)hostedSession(false)
@@ -358,7 +358,7 @@ async function askTani(q,topic){
  }else if(cloud&&i>=0){
    busy=row.pending=el('send').disabled=true;row.text=tr('Menunggu jawapan…|Waiting for an answer…')
    renderTani()
-   const answer=await consult('chat',q+'\n'+(hosted&&follow&&conversation.at(-2)?.i===i?'Previous question: '+conversation.at(-2).question+'\n':'')+names[i]+'\n'+(i===selected?progressText():'')+'\n'+weekly(),null,true)
+   const answer=await consult('chat',(q+'\n'+(hosted&&follow&&conversation.at(-2)?.i===i?'Previous question: '+conversation.at(-2).question+'\n':'')+names[i]+'\n'+(i===selected?progressText():'')+'\n'+weekly()).slice(0,4400),null,true)
    busy=row.pending=el('send').disabled=false
    row.text=answer||text;row.cloud=!!answer
    if(answer&&dest==='guide')row.dest='feed'
