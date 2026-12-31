@@ -1,4 +1,5 @@
 import {accounts} from './accounts.mjs'
+import {serveVideo} from './video.mjs'
 import http from 'node:http'
 import {readFile} from 'node:fs/promises'
 import {extname} from 'node:path'
@@ -15,11 +16,13 @@ export const server=http.createServer(async(req,res)=>{
   const end=(status,data={})=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data))}
   try{
     if(req.headers.host!==host)return end(403)
-    if(req.method==='GET'){
+    if(req.method==='GET'||req.method==='HEAD'){
       if(req.url==='/api/status')return end(200,{ready:Boolean(key)})
-      if(req.url==='/panduan-tanisense.mp4'){const video=await readFile(new URL('public-site/panduan-tanisense.mp4',import.meta.url));res.writeHead(200,{'Content-Type':'video/mp4','Content-Length':video.length});return res.end(video)}
-      const name=req.url==='/'?'index.html':req.url.slice(1)
+      const path=req.url.split('?')[0]
+      if(path==='/panduan-tanisense.mp4')return await serveVideo(req,res,new URL('public-site/panduan-tanisense.mp4',import.meta.url))
+      const name=path==='/'?'index.html':path.slice(1)
       if(!files.has(name))return end(404)
+      if(name.endsWith('.mp4'))return await serveVideo(req,res,new URL(name,import.meta.url))
       const body=await readFile(new URL(name,import.meta.url))
       res.writeHead(200,{'Content-Type':types[extname(name)],'Content-Length':body.length})
       return res.end(body)
