@@ -5,21 +5,16 @@ self.addEventListener('activate',event=>event.waitUntil(Promise.all([self.client
 self.addEventListener('fetch',event=>{
   const u=new URL(event.request.url)
   if(u.origin!==location.origin||!files.includes(u.pathname)||event.request.method!=='GET')return
-  event.respondWith(caches.match(u.pathname).then(cached=>cached||fetch(event.request)))
+  event.respondWith(readShell(event.request, u.pathname))
 })
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+async function readShell(request, path) {
+  try {
+    const cache = await caches.open(cacheName)
+    const hit = await cache.match(path)
+    if (hit) return hit
+  } catch {
+    // A failed cache lookup should not block an online launch.
+  }
+  return fetch(request)
+}
