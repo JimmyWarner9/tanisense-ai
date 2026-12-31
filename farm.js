@@ -227,14 +227,14 @@ async function scan(file){
   if(!file)return
   resetScan()
   const id=generation
+  let img
   try {
-    const img=await createImageBitmap(file)
-    if(id!==generation){img.close();return}
+    img=await createImageBitmap(file)
+    if(id!==generation)return
     const scale=Math.min(1,900/Math.max(img.width,img.height))
     canvas.width=Math.max(1,Math.round(img.width*scale))
     canvas.height=Math.max(1,Math.round(img.height*scale))
     ctx.drawImage(img,0,0,canvas.width,canvas.height)
-    img.close()
     original=ctx.getImageData(0,0,canvas.width,canvas.height)
     marked=ctx.getImageData(0,0,canvas.width,canvas.height)
     score=colorMask(marked.data)
@@ -244,7 +244,11 @@ async function scan(file){
     el('review').hidden=false
     draw()
     classifyLeaf(original,id)
-  } catch {el('result').textContent=tr('Cuba fail JPG atau PNG.|Try a JPG or PNG file.')}
+  } catch {
+    if(id===generation)el('result').textContent=tr('Cuba fail JPG atau PNG.|Try a JPG or PNG file.')
+  } finally {
+    img?.close()
+  }
 }
 for(const [key,input] of [['pick','upload'],['snap','camera']]){
   el(key).onclick=()=>el(input).click()
