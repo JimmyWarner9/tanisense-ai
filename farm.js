@@ -258,15 +258,28 @@ el('save').onclick=()=>{
   ctx.putImageData(original,0,0)
   const visit={...record(),image:canvas.toDataURL('image/jpeg',.76)}
   draw()
-  const list=[visit,...visits[selected]].map((v,i)=>i<2?v:{...v,image:undefined})
+  const key=prefix+names[selected]
+  const previous=visits[selected]
+  let list
   try{
-    localStorage.setItem(prefix+names[selected],JSON.stringify(list))
-    visits[selected]=list
-    custom=false
-    dashboard();detail()
-    window.toast?.(tr('Lawatan disimpan · |Visit saved · ')+names[selected])
-    el('result').textContent=tr('Lawatan disimpan · |Visit saved · ')+names[selected]
-  }catch{el('result').textContent=tr('Storan tidak tersedia. Muat turun laporan.|Storage unavailable. Download the report.')}
+    // A second tab may have saved a visit or an adviser review since page load.
+    const raw=localStorage.getItem(key)
+    const stored=raw===null?[]:JSON.parse(raw)
+    if(!Array.isArray(stored)||JSON.stringify(stored)!==JSON.stringify(previous)){
+      el('result').textContent=tr('Sejarah berubah. Muat turun laporan sebelum memuat semula.|History changed. Download your report before reloading.')
+      return
+    }
+    list=[visit,...previous].map((v,i)=>i<2?v:{...v,image:undefined})
+    localStorage.setItem(key,JSON.stringify(list))
+  }catch{
+    el('result').textContent=tr('Tidak dapat menyimpan. Muat turun laporan.|Unable to save. Download the report.')
+    return
+  }
+  visits[selected]=list
+  custom=false
+  dashboard();detail()
+  window.toast?.(tr('Lawatan disimpan · |Visit saved · ')+names[selected])
+  el('result').textContent=tr('Lawatan disimpan · |Visit saved · ')+names[selected]
 }
 el('report').onclick=()=>{
   const v=record()
