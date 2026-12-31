@@ -266,23 +266,28 @@ function weather(){
     return
   }
   const {current:c,daily:d,hourly:h}=snapshot
-  const reading=c.temperature_2m+'°C · '+tr('Kelembapan |Humidity ')+c.relative_humidity_2m+'%'
+  const measure=(value,unit='')=>Number.isFinite(value)?value+unit:'—'
+  const reading=measure(c.temperature_2m,'°C')+' · '+tr('Kelembapan |Humidity ')+measure(c.relative_humidity_2m,'%')
   el('now').textContent=weatherData?reading:tr('Cuaca tersimpan|Saved weather')
   el('met').textContent=[loading?tr('Mengemas kini…|Updating…'):'',weatherData?tr('Anggaran semasa|Current estimate'):tr('Salinan tersimpan · bukan cuaca semasa|Saved snapshot · may be outdated'),c.time.replace('T',' '),snapshot.timezone].filter(Boolean).join(' · ')
   renderForecast(snapshot)
-  const rain=d.precipitation_sum, max=Math.max(1,...rain)
+  const rain=d.precipitation_sum, max=Math.max(1,...rain.filter(Number.isFinite))
   const heading=document.createElement('p')
   heading.textContent=tr('Purata kelembapan (%) · Hujan (mm) · Suhu tertinggi|Mean humidity (%) · Rain (mm) · High temperature')
   el('week').append(heading)
   d.time.forEach((day,i)=>{
-    const hum=Math.round(h.relative_humidity_2m.slice(i*24,i*24+24).reduce((a,b)=>a+b,0)/24)
+    const samples=h.relative_humidity_2m.filter((value,index)=>
+      Number.isFinite(value) && h.time[index].startsWith(day))
+    const hum=samples.length?Math.round(samples.reduce((a,b)=>a+b,0)/samples.length):null
     const row=document.createElement('div')
-    const icon=d.weather_code[i]>=51?'☂':d.weather_code[i]?'☁':'☀'
-    row.innerHTML='<span>'+date(day+'T12:00:00Z',{timeZone:'UTC',weekday:'short',day:'numeric'})+'</span><i>'+icon+'</i><span class="bar" style="--width:'+hum+'%">'+hum+'%</span><span class="bar rain" style="--width:'+rain[i]/max*100+'%">'+rain[i]+'</span><span>'+d.temperature_2m_max[i]+'°</span>'
+    const icon=!Number.isFinite(d.weather_code[i])?'—':d.weather_code[i]>=51?'☂':d.weather_code[i]?'☁':'☀'
+    row.innerHTML='<span>'+date(day+'T12:00:00Z',{timeZone:'UTC',weekday:'short',day:'numeric'})+'</span><i>'+icon+'</i><span class="bar" style="--width:'+(hum??0)+'%">'+measure(hum,'%')+'</span><span class="bar rain" style="--width:'+(rain[i]??0)/max*100+'%">'+measure(rain[i])+'</span><span>'+measure(d.temperature_2m_max[i],'°')+'</span>'
     el('week').append(row)
   })
   const trend=document.createElement('p')
-  trend.textContent=tr('Jumlah hujan 7 hari · |7-day rainfall · ')+rain.reduce((a,b)=>a+b,0).toFixed(1)+' mm'
+  trend.textContent=rain.length===7 && rain.every(Number.isFinite)
+    ? tr('Jumlah hujan 7 hari · |7-day rainfall · ')+rain.reduce((a,b)=>a+b,0).toFixed(1)+' mm'
+    : tr('Jumlah hujan 7 hari tidak lengkap|7-day rainfall data incomplete')
   el('week').append(trend)
 }
 function usableForecast(data){
