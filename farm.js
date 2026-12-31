@@ -13,7 +13,25 @@ const visits = names.map(name=>{
 })
 const state = i => visits[i][0]?.status ?? (farmId?1:[27,29,50].includes(i) || i%12===0 ? 1 : i%31===1 ? 2 : 0)
 const homePlace={name:'Kampung Bekor, Perak, Malaysia',lat:4.57688,lng:100.9285,zone:'Asia/Kuala_Lumpur'}
-let place=JSON.parse(localStorage.getItem(prefix+'location')||'null')||homePlace
+function validLocation(value){
+  return typeof value?.name==='string' && !!value.name.trim() &&
+    Number.isFinite(value.lat) && Math.abs(value.lat)<=90 &&
+    Number.isFinite(value.lng) && Math.abs(value.lng)<=180
+}
+function withValidZone(value){
+  if(!value.zone)return value
+  try { Intl.DateTimeFormat('en',{timeZone:value.zone}); return value }
+  catch { return {...value,zone:undefined} }
+}
+function restoredLocation(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(prefix+'location'))
+    if(validLocation(saved))return withValidZone(saved)
+  }catch{ /* Leave the stored value intact for recovery. */ }
+  return homePlace
+}
+let place=restoredLocation()
+let placeSearchId=0
 let requestId=0
 function showPlace(){
   window.refreshFarmIdentity?.()
@@ -25,9 +43,11 @@ function showPlace(){
   tick()
 }
 function savePlace(next){
-  if(!Number.isFinite(next.lat)||!Number.isFinite(next.lng)||Math.abs(next.lat)>90||Math.abs(next.lng)>180)return
+  if(!validLocation(next))return
+  next=withValidZone(next)
   try{localStorage.setItem(prefix+'location',JSON.stringify(next))}
   catch{el('placeMessage').textContent=tr('Gagal menyimpan lokasi.|Could not save location.');return}
+  placeSearchId++
   place=next
   weatherData=null
   el('places').replaceChildren()
@@ -66,13 +86,14 @@ el('placeSearch').onsubmit=async e=>{
   const q=el('placeQuery').value.trim(),list=el('places'),msg=el('placeMessage')
   list.replaceChildren()
   msg.textContent=tr('Mencari…|Searching…')
-  const valid=()=>el('placeQuery').value.trim()===q
+  const searchId=++placeSearchId
+  const valid=()=>searchId===placeSearchId && el('placeQuery').value.trim()===q
   try{
     const response=await fetch('https://geocoding-api.open-meteo.com/v1/search?'+new URLSearchParams({name:q,count:8,language:en?'en':'ms'}),{signal:AbortSignal.timeout(10000)})
     if(!response.ok)throw Error()
     const {results=[]}=await response.json()
     if(!valid())return
-    const matches=results.map(r=>({name:[...new Set([r.name,r.admin1,r.country].filter(Boolean))].join(', '),lat:r.latitude,lng:r.longitude,zone:r.timezone}))
+    const matches=results.filter(Boolean).map(r=>({name:[...new Set([r.name,r.admin1,r.country].filter(Boolean))].join(', '),lat:r.latitude,lng:r.longitude,zone:r.timezone})).filter(validLocation)
     if(/^(kampung |kampong )?bekor$/i.test(q))matches.unshift(homePlace)
     msg.textContent=matches.length?tr('Pilih lokasi untuk menyimpan.|Select a location to save it.'):tr('Tiada hasil. Gunakan koordinat.|No matches. Try coordinates.')
     for(const match of matches){
@@ -83,7 +104,7 @@ el('placeSearch').onsubmit=async e=>{
     }
   }catch{if(valid())msg.textContent=tr('Carian tidak tersedia. Gunakan koordinat.|Search unavailable. Try coordinates.')}
 }
-el('placeQuery').oninput=()=>{el('places').replaceChildren();el('placeMessage').textContent=''}
+el('placeQuery').oninput=()=>{placeSearchId++;el('places').replaceChildren();el('placeMessage').textContent=''}
 const date = (ts,options) => new Date(ts).toLocaleString(en?'en-MY':'ms-MY',{timeZone:place.zone||undefined,...options})
 function tick(){el('clock').textContent=date(Date.now(),{weekday:'short',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+' · '+(place.zone||tr('Masa peranti|Device time'))}
 setInterval(tick,10000)
