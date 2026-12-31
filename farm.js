@@ -285,12 +285,29 @@ function weather(){
   trend.textContent=tr('Jumlah hujan 7 hari · |7-day rainfall · ')+rain.reduce((a,b)=>a+b,0).toFixed(1)+' mm'
   el('week').append(trend)
 }
+function usableForecast(data){
+  const {current, hourly, daily, timezone} = data || {}
+  const times = values => Array.isArray(values) && values.length > 0 &&
+    values.every(value => typeof value === 'string' && Number.isFinite(Date.parse(value)))
+  if (!times([current?.time]) || !times(hourly?.time) || !times(daily?.time)) return false
+  if (typeof timezone !== 'string' || !timezone) return false
+  try { Intl.DateTimeFormat('en', {timeZone: timezone}) } catch { return false }
+  const series = (group, keys) => keys.every(key =>
+    Array.isArray(group[key]) && group[key].length === group.time.length)
+  return series(hourly, ['relative_humidity_2m','temperature_2m','precipitation_probability','wind_speed_10m','is_day']) &&
+    series(daily, ['weather_code','temperature_2m_max','temperature_2m_min','precipitation_sum','sunrise','sunset']) &&
+    [...daily.sunrise, ...daily.sunset].every(value => value === null || typeof value === 'string') &&
+    daily.precipitation_sum.every(value => value === null || Number.isFinite(value))
+}
+
 async function refresh(){
   const id=++requestId
   savedWeather=null
   try{
     const cached=JSON.parse(localStorage.getItem(prefix+'weather-v1'))
-    if(cached?.lat===place.lat&&cached.lng===place.lng&&Date.now()-cached.at<86400000)savedWeather=cached.data
+    const age = Date.now() - cached?.at
+    if (cached?.lat === place.lat && cached.lng === place.lng &&
+        age >= 0 && age < 86400000 && usableForecast(cached.data)) savedWeather = cached.data
   }catch{}
   loading=true;weather();el('refresh').disabled=true
   try{
@@ -302,8 +319,7 @@ async function refresh(){
     if(!response.ok)throw Error()
     const data=await response.json()
     if(id!==requestId)return
-    Intl.DateTimeFormat('en',{timeZone:data.timezone})
-    if(!data.current?.time||!data.hourly?.time?.length||!data.daily?.time?.length)throw Error('Incomplete forecast')
+    if (!usableForecast(data)) throw Error('Incomplete forecast')
     weatherData=data
     try{localStorage.setItem(prefix+'weather-v1',JSON.stringify({lat:place.lat,lng:place.lng,at:Date.now(),data}))}catch{}
     place={...place,zone:data.timezone}
