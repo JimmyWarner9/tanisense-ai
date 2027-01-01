@@ -42,3 +42,42 @@ test('leave private API calls, writes and other origins alone', () => {
   assert.equal(get(origin + '/', 'POST'), undefined)
   assert.equal(get('https://elsewhere.example/farm.js'), undefined)
 })
+
+function activate(caches, claim = async () => {}) {
+  let handler
+  runInNewContext(source, {
+    self: {
+      clients: {claim},
+      addEventListener(name, fn) { if (name === 'activate') handler = fn }
+    },
+    caches
+  })
+  let pending
+  handler({waitUntil(task) { pending = task }})
+  assert.ok(pending)
+  return pending
+}
+
+test('cleanup failures do not reject activation or delete unrelated caches', async () => {
+  let claims = 0
+  const claim = async () => { claims++ }
+  await activate({keys: async () => { throw Error('storage unavailable') }}, claim)
+  const active = source.match(/cacheName='([^']+)'/)[1]
+  const deleted = []
+  await activate({
+    keys: async () => [active, 'other-app', 'tani-offline-old', 'tani-offline-older'],
+    async delete(name) {
+      deleted.push(name)
+      if (name === 'tani-offline-old') throw Error('busy')
+      return true
+    }
+  }, claim)
+  assert.equal(claims, 2)
+  assert.deepEqual(deleted, ['tani-offline-old', 'tani-offline-older'])
+})
+
+test('client claim failures still reject activation', async () => {
+  await assert.rejects(activate({keys: async () => []}, async () => {
+    throw Error('claim failed')
+  }), /claim failed/)
+})
