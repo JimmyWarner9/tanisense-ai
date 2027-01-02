@@ -81,3 +81,13 @@ test('client claim failures still reject activation', async () => {
     throw Error('claim failed')
   }), /claim failed/)
 })
+
+test('an offline launch can use either cached homepage alias', async () => {
+  for (const [requested, available] of [['/', '/index.html'], ['/index.html', '/']]) {
+    const get = worker(() => ({
+      match: path => path === available ? 'offline homepage' : undefined
+    }))
+    assert.equal(await get(origin + requested + '?lang=ms'), 'offline homepage')
+    assert.equal(await get(origin + '/style.css'), origin + '/style.css')
+  }
+})

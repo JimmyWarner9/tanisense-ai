@@ -28,6 +28,11 @@ async function readShell(request, path) {
     const cache = await caches.open(cacheName)
     const hit = await cache.match(path)
     if (hit) return hit
+    // The server serves the same document at both homepage paths.
+    if (path === '/' || path === '/index.html') {
+      const alternate = await cache.match(path === '/' ? '/index.html' : '/')
+      if (alternate) return alternate
+    }
   } catch {
     // A failed cache lookup should not block an online launch.
   }
